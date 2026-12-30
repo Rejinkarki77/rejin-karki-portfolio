@@ -3,6 +3,35 @@
 
   /* ───────── Theme toggle ───────── */
   var root = document.documentElement;
+
+  /* ───────── Cinematic opening preloader (0% -> 100%) ───────── */
+  var loader = document.getElementById('introLoader');
+  var loaderCount = document.getElementById('loaderCount');
+  var loaderFill = document.getElementById('loaderFill');
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (loader && !prefersReduced) {
+    var pct = 0;
+    var startTs = performance.now();
+    var duration = 950;
+    function tickLoader(now) {
+      var p = Math.min(1, (now - startTs) / duration);
+      var eased = 1 - Math.pow(1 - p, 2.2);
+      pct = Math.round(eased * 100);
+      if (loaderCount) loaderCount.textContent = pct + '%';
+      if (loaderFill) loaderFill.style.width = pct + '%';
+      if (p < 1) {
+        requestAnimationFrame(tickLoader);
+      } else {
+        loader.classList.add('is-done');
+        document.body.classList.add('is-revealed');
+        setTimeout(function () { if (loader && loader.parentNode) loader.parentNode.removeChild(loader); }, 650);
+      }
+    }
+    requestAnimationFrame(tickLoader);
+  } else {
+    if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+    document.body.classList.add('is-revealed');
+  }
   var toggle = document.getElementById('themeToggle');
   function isDark() {
     var t = root.getAttribute('data-theme');
@@ -10,20 +39,55 @@
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
   function syncToggle() {
+    if (!toggle) return;
     toggle.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
   }
-  toggle.addEventListener('click', function () {
-    var next = isDark() ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      syncToggle();
+    });
     syncToggle();
-  });
-  syncToggle();
+  }
+
+  /* ───────── Mobile menu toggle ───────── */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+  function closeMenu() {
+    if (!navToggle || !navLinks) return;
+    navLinks.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.setAttribute('aria-label', 'Open menu');
+  }
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = navLinks.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+    navLinks.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') closeMenu();
+    });
+    document.addEventListener('click', function (e) {
+      if (navLinks.classList.contains('is-open') && !navLinks.contains(e.target) && e.target !== navToggle) {
+        closeMenu();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMenu();
+    });
+  }
 
   /* ───────── Active section in nav ───────── */
   var links = Array.prototype.slice.call(document.querySelectorAll('#navLinks a'));
   var map = {};
-  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  links.forEach(function (a) {
+    var href = a.getAttribute('href');
+    if (href && href.charAt(0) === '#') map[href.slice(1)] = a;
+  });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -32,148 +96,41 @@
         var a = map[en.target.id];
         if (a) a.setAttribute('aria-current', 'true');
       });
-    }, { rootMargin: '-35% 0px -60% 0px' });
+    }, { rootMargin: '-32% 0px -60% 0px' });
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       if (el) io.observe(el);
     });
   }
 
-  /* ───────── Link checker ───────── */
-  var form = document.getElementById('checkerForm');
-  var input = document.getElementById('urlInput');
-  var verdict = document.getElementById('verdict');
-  var checksEl = document.getElementById('checks');
-  var passedEl = document.getElementById('passed');
-  var passedList = document.getElementById('passedList');
-  var passedSummary = document.getElementById('passedSummary');
-
-  var SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly'];
-  var KEYWORDS = /(login|log-in|signin|sign-in|verify|secure|account|update|password|banking|wallet|confirm)/i;
-
-  function analyse(raw) {
-    var s = raw.trim();
-    if (!s) return { error: 'Enter a web address to check, for example https://example.com.' };
-    var hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(s);
-    var u;
-    try { u = new URL(hasScheme ? s : 'https://' + s); } catch (e) { u = null; }
-    if (!u || !/^https?:$/.test(u.protocol)) return { error: 'That does not look like a web address. Try something like https://example.com.' };
-    var host = u.hostname.toLowerCase();
-    var isIPv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
-    var isIPv6 = host.charAt(0) === '[';
-    if (!isIPv4 && !isIPv6 && host.indexOf('.') === -1) return { error: 'That address has no domain name. Try something like https://example.com.' };
-
-    var labels = host.split('.');
-    var full = u.href;
-    var checks = [
-      { label: 'Uses HTTPS', w: 2, bad: u.protocol === 'http:',
-        why: 'The connection is not encrypted. Real login pages almost always use HTTPS.',
-        ok: hasScheme ? 'The connection is encrypted.' : 'No scheme was given, so HTTPS is assumed.' },
-      { label: 'Uses a domain name, not an IP address', w: 3, bad: isIPv4 || isIPv6,
-        why: 'Legitimate services rarely send people to a bare IP address.', ok: 'The link uses a normal domain name.' },
-      { label: 'No @ symbol in the address', w: 3, bad: /@/.test(s),
-        why: 'Text before an @ is ignored by the browser and can disguise the real destination.', ok: 'No hidden destination.' },
-      { label: 'Not an encoded lookalike domain', w: 2, bad: host.indexOf('xn--') !== -1,
-        why: 'Punycode can make a domain look like a trusted brand using similar characters.', ok: 'No encoded characters in the domain.' },
-      { label: 'Reasonable number of subdomains', w: 2, bad: !isIPv4 && labels.length >= 5,
-        why: 'Long chains of subdomains can bury the real domain at the end.', ok: 'The domain structure is simple.' },
-      { label: 'Few hyphens in the domain', w: 1, bad: (host.match(/-/g) || []).length >= 2,
-        why: 'Several hyphens are common in made-up domains such as brand-secure-login.', ok: 'Nothing unusual in the domain.' },
-      { label: 'No pressure words in the address', w: 2, bad: KEYWORDS.test(host + u.pathname),
-        why: 'Words like login, verify or update often appear in phishing links.', ok: 'No urgent or account-related wording.' },
-      { label: 'Not a link shortener', w: 2, bad: SHORTENERS.indexOf(host) !== -1,
-        why: 'Shorteners hide where the link really goes.', ok: 'The destination is visible.' },
-      { label: 'Normal length', w: 1, bad: full.length > 75,
-        why: 'Very long links can hide suspicious parts.', ok: 'The link is a sensible length.' },
-      { label: 'Standard port', w: 1, bad: u.port !== '' && u.port !== '80' && u.port !== '443',
-        why: 'Unusual ports are rare on ordinary public websites.', ok: 'No unusual port.' }
-    ];
-    var score = checks.reduce(function (n, c) { return n + (c.bad ? c.w : 0); }, 0);
-    var level = score >= 4 ? 'high' : score >= 2 ? 'mid' : 'low';
-    return { checks: checks, score: score, level: level };
-  }
-
-  var TEXT = {
-    high: ['Likely suspicious', 'Several warning signs. Do not enter a password or personal details on this page.'],
-    mid:  ['Worth a second look', 'One or two warning signs. Check where the link came from before you trust it.'],
-    low:  ['Nothing obvious found', 'No common warning signs, but check the sender and the spelling of the domain anyway.']
-  };
-
-  function row(c) {
-    var li = document.createElement('li');
-    var flag = document.createElement('span');
-    flag.className = 'check-flag';
-    flag.setAttribute('data-state', c.bad ? 'flagged' : 'clear');
-    flag.textContent = c.bad ? 'Flagged' : 'Clear';
-    var body = document.createElement('span');
-    body.className = 'check-label';
-    body.textContent = c.label;
-    var detail = document.createElement('span');
-    detail.className = 'check-detail';
-    detail.textContent = c.bad ? c.why : c.ok;
-    body.appendChild(detail);
-    li.appendChild(flag);
-    li.appendChild(body);
-    return li;
-  }
-
-  function render(res) {
-    checksEl.innerHTML = '';
-    passedList.innerHTML = '';
-    passedEl.hidden = true;
-    passedEl.open = false;
-    if (res.error) {
-      verdict.setAttribute('data-level', 'error');
-      verdict.children[0].textContent = 'Check the address';
-      verdict.children[1].textContent = res.error;
-      return;
-    }
-    verdict.setAttribute('data-level', res.level);
-    verdict.children[0].textContent = TEXT[res.level][0];
-    verdict.children[1].textContent = TEXT[res.level][1];
-    var passed = 0;
-    res.checks.forEach(function (c) {
-      if (c.bad) { checksEl.appendChild(row(c)); } else { passedList.appendChild(row(c)); passed++; }
-    });
-    if (passed) {
-      passedEl.hidden = false;
-      passedSummary.textContent = 'Show the ' + passed + ' check' + (passed === 1 ? '' : 's') + ' that passed';
-    }
-  }
-
-  form.addEventListener('submit', function (e) { e.preventDefault(); render(analyse(input.value)); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-sample]'), function (b) {
-    b.addEventListener('click', function () {
-      input.value = b.getAttribute('data-sample');
-      render(analyse(input.value));
-    });
-  });
-  render(analyse(input.value));
-
   /* ───────── Toast + copy email ───────── */
   var toast = document.getElementById('toast');
   var toastTimer;
   function showToast(msg) {
+    if (!toast) return;
     toast.textContent = msg;
     toast.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
   }
-  document.getElementById('copyEmail').addEventListener('click', function () {
-    var email = 'rejinkarki28@gmail.com';
-    function fallback() {
-      var t = document.createElement('textarea');
-      t.value = email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(t);
-      showToast(ok ? 'Email address copied' : 'Copy failed. Select the address and copy it.');
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(email).then(function () { showToast('Email address copied'); }, fallback);
-    } else { fallback(); }
-  });
+  var copyBtn = document.getElementById('copyEmail');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var email = 'rejinkarki28@gmail.com';
+      function fallback() {
+        var t = document.createElement('textarea');
+        t.value = email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(t);
+        showToast(ok ? 'Email address copied' : 'Copy failed. Select the address and copy it.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(function () { showToast('Email address copied'); }, fallback);
+      } else { fallback(); }
+    });
+  }
 
   /* ───────── Certificate viewer ───────── */
   var CERTS = {
@@ -201,7 +158,7 @@
 
   function openCert(key, trigger) {
     var c = CERTS[key];
-    if (!c) return;
+    if (!c || !dlg) return;
     lastTrigger = trigger;
     vImg.src = c.img;
     vImg.alt = c.title;
@@ -217,23 +174,135 @@
     document.body.classList.add('is-locked');
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-cert]'), function (btn) {
-    btn.addEventListener('click', function () { openCert(btn.getAttribute('data-cert'), btn); });
-  });
-  document.getElementById('viewerClose').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', function () {
-    document.body.classList.remove('is-locked');
-    vImg.removeAttribute('src');
-    if (lastTrigger) lastTrigger.focus();
-  });
+  if (dlg) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cert]'), function (btn) {
+      btn.addEventListener('click', function () { openCert(btn.getAttribute('data-cert'), btn); });
+    });
+    document.getElementById('viewerClose').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () {
+      document.body.classList.remove('is-locked');
+      vImg.removeAttribute('src');
+      if (lastTrigger) lastTrigger.focus();
+    });
+  }
 
-  /* ───────── 3D tilt (mouse only, off for reduced motion) ───────── */
+  /* ───────── Fanned arc projects scroll reveal + filter + detail modal ───────── */
+  var arcStage = document.getElementById('arcStage');
+  var arcCards = Array.prototype.slice.call(document.querySelectorAll('#projectGrid .arc-card'));
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+
+  if (arcStage) {
+    if ('IntersectionObserver' in window && !prefersReduced) {
+      var aio = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) {
+          arcStage.classList.add('is-fanned');
+          aio.disconnect();
+        }
+      }, { threshold: 0.16 });
+      aio.observe(arcStage);
+    } else {
+      arcStage.classList.add('is-fanned');
+    }
+  }
+
+  if (filterBtns.length && arcCards.length) {
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cat = btn.getAttribute('data-filter');
+        filterBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        arcCards.forEach(function (card) {
+          card.hidden = !(cat === 'all' || card.getAttribute('data-cat') === cat);
+        });
+      });
+    });
+  }
+
+  var PROJECTS = {
+    'nexaflow': {
+      meta: 'Nexaflow · 2026',
+      title: 'AI agents with human approval',
+      desc: 'A team of AI agents that researches businesses, drafts outreach and marketing posts, and checks each draft for false claims before a person reviews it. A separate lead-reply agent drafts answers to website enquiries and never sends them itself.',
+      points: ['Research, draft, claim check, and human gate workflow', 'Lead-reply agent never sends responses without human review'],
+      tags: ['AI agents', 'Claim checking', 'Human approval', 'Nexaflow']
+    },
+    'phishing': {
+      meta: 'Machine learning · Mar to May 2026',
+      title: 'Phishing and log anomaly detection',
+      desc: 'Trained models to classify phishing emails and flag unusual log activity, using sender patterns, header anomalies and request frequency.',
+      points: ['Precision and recall checked against manual review', 'Notes on where AI should support an analyst'],
+      tags: ['Python', 'scikit-learn']
+    },
+    'invoice': {
+      meta: 'Automation · Sep 2026',
+      title: 'Invoice Automation Suite',
+      desc: 'A pipeline that extracts invoice data from PDFs, flags duplicate and high-value invoices, and feeds a dashboard.',
+      points: ['SQLite schema and pytest suite', 'All 20 sample invoices parsed and validated'],
+      tags: ['Python', 'pdfplumber', 'SQLite', 'pytest']
+    },
+    'log-analyzer': {
+      meta: 'Security tool · Sep 2026',
+      title: 'Security Log Analyzer',
+      desc: 'Parses OpenSSH authentication logs and flags brute-force attempts, credential stuffing and watchlisted IP addresses.',
+      points: ['Sliding-window thresholds, explainable rules', '10 automated tests for edge cases'],
+      tags: ['Python', 'pytest']
+    },
+    'siem': {
+      meta: 'Security lab · Feb to Apr 2026',
+      title: 'Home-lab SIEM and log monitoring',
+      desc: 'Wazuh deployed across two networked virtual machines to centralise and monitor system events.',
+      points: ['Simulated attacks, each alert checked against source IPs and timestamps', 'Reusable incident write-up template'],
+      tags: ['Wazuh', 'Virtual machines']
+    }
+  };
+
+  var pm = document.getElementById('projectModal');
+  var pmMeta = document.getElementById('pmMeta');
+  var pmTitle = document.getElementById('pmTitle');
+  var pmDesc = document.getElementById('pmDesc');
+  var pmList = document.getElementById('pmList');
+  var pmTags = document.getElementById('pmTags');
+  var pmTrigger = null;
+
+  if (pm) {
+    arcCards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        var data = PROJECTS[card.getAttribute('data-project')];
+        if (!data) return;
+        pmTrigger = card;
+        pmMeta.textContent = data.meta;
+        pmTitle.textContent = data.title;
+        pmDesc.textContent = data.desc;
+        pmList.innerHTML = '';
+        data.points.forEach(function (pt) {
+          var li = document.createElement('li'); li.textContent = pt; pmList.appendChild(li);
+        });
+        pmTags.innerHTML = '';
+        data.tags.forEach(function (tg) {
+          var li = document.createElement('li'); li.textContent = tg; pmTags.appendChild(li);
+        });
+        document.body.classList.add('is-locked');
+        if (pm.showModal) pm.showModal(); else pm.setAttribute('open', '');
+      });
+    });
+    document.getElementById('pmClose').addEventListener('click', function () { pm.close ? pm.close() : pm.removeAttribute('open'); });
+    pm.addEventListener('click', function (e) { if (e.target === pm) pm.close(); });
+    pm.addEventListener('close', function () {
+      document.body.classList.remove('is-locked');
+      if (pmTrigger) pmTrigger.focus();
+    });
+  }
+
+  /* ───────── Bold 3D tilt (mouse only, off for reduced motion) ───────── */
   var canTilt = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
                 !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (canTilt) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-tilt]'), function (el) {
-      var max = parseFloat(el.getAttribute('data-tilt')) || 5;
+      var max = parseFloat(el.getAttribute('data-tilt')) || 8;
       var zone = el.closest('[data-tilt-zone]') || el;
       var frame = null;
       function move(e) {
