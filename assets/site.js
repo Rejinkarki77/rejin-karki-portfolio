@@ -297,6 +297,29 @@
     });
   }
 
+  /* ───────── Opposite 3D parallax for REJIN / KARKI background name ───────── */
+  var heroSection = document.getElementById('top');
+  var bnTop = document.querySelector('.hero-backdrop-name .bn-top');
+  var bnBot = document.querySelector('.hero-backdrop-name .bn-bottom');
+  if (heroSection && bnTop && bnBot && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReduced) {
+    setTimeout(function () { document.body.classList.add('is-hero-active'); }, 2200);
+    heroSection.addEventListener('pointermove', function (e) {
+      var r = heroSection.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width - 0.5;
+      var ny = (e.clientY - r.top) / r.height - 0.5;
+      bnTop.style.setProperty('--p1x', (-nx * 36).toFixed(1) + 'px');
+      bnTop.style.setProperty('--p1y', (-ny * 20).toFixed(1) + 'px');
+      bnBot.style.setProperty('--p2x', (nx * 36).toFixed(1) + 'px');
+      bnBot.style.setProperty('--p2y', (ny * 20).toFixed(1) + 'px');
+    });
+    heroSection.addEventListener('pointerleave', function () {
+      bnTop.style.setProperty('--p1x', '0px');
+      bnTop.style.setProperty('--p1y', '0px');
+      bnBot.style.setProperty('--p2x', '0px');
+      bnBot.style.setProperty('--p2y', '0px');
+    });
+  }
+
   /* ───────── Bold 3D tilt (mouse only, off for reduced motion) ───────── */
   var canTilt = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
                 !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
