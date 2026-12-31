@@ -5,53 +5,58 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Rejin Karki — CV in Slides</title>
-<meta name="description" content="Rejin Karki's CV as a 3D slide deck: profile, skills, projects, education and certifications." />
-<meta name="theme-color" content="#0B6670" />
+<title>Rejin Karki — CV</title>
+<meta name="description" content="Rejin Karki's CV: profile, skills, projects, education and certifications." />
+<meta name="theme-color" content="#E02431" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6670'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='white'%3ERK%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='5' fill='%23C82333'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='29' font-weight='700' text-anchor='middle' fill='%23F4F1EA'%3ERK%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/slides.css" />
 <script src="assets/theme.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#deck">Skip to slides</a>
+<a class="skip-link" href="#deck">Skip to CV</a>
 
-<header class="bar">
-  <a class="brand" href="index.html" aria-label="Back to Rejin Karki's portfolio">
-    <span class="brand-mark" aria-hidden="true">RK</span>
-    <span class="brand-name">Portfolio</span>
-  </a>
-  <div class="bar-actions">
-    <button class="icon-btn" id="printBtn" type="button" aria-label="Print or save as PDF">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
-    </button>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark theme">
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
+<header class="bar" id="top">
+  <div class="bar-inner">
+    <div class="bar-left">
+      <a class="back-btn" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Back to website
+      </a>
+    </div>
+    <div class="bar-actions">
+      <a class="bar-link" href="#contact">Contact</a>
+      <button class="icon-btn" id="printBtn" type="button" aria-label="Print or save as PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to blue theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <main class="stage" id="stage">
-  <div class="deck" id="deck" role="region" aria-roledescription="carousel" aria-label="Rejin Karki CV slides" tabindex="-1">
+  <div class="deck" id="deck" role="region" aria-roledescription="carousel" aria-label="Rejin Karki CV" tabindex="-1">
 
     <!-- 1 · Title -->
     <section class="slide" data-title="Rejin Karki" aria-roledescription="slide">
       <div class="face"><div class="inner title-slide">
         <div>
           <p class="pill">Dublin Business School graduate, 2026</p>
-          <h1 class="name"><span>Rejin</span><span class="surname">Karki</span></h1>
+          <h1 class="name"><span>Rejin</span> <span class="surname">Karki</span></h1>
           <p class="role">Business Applications and IT Analyst</p>
           <p class="lede">I build, test and support business applications, from Python automation and SQL reporting to SharePoint and Microsoft 365 administration.</p>
         </div>
         <ul class="contact">
-          <li><span class="k">Email</span><a href="mailto:rejinkarki28@gmail.com">rejinkarki28@gmail.com</a></li>
+          <li><span class="k">Email</span><a href="https://mail.google.com/mail/?extsrc=mailto&amp;url=mailto%3Arejinkarki28%40gmail.com" target="_blank" rel="noopener noreferrer">rejinkarki28@gmail.com</a></li>
           <li><span class="k">Phone</span><a href="tel:+353833431181">+353 83 343 1181</a></li>
           <li><span class="k">GitHub</span><a href="https://github.com/Rejinkarki77" target="_blank" rel="noopener noreferrer">github.com/Rejinkarki77</a></li>
-          <li><span class="k">Website</span><a href="index.html">Full portfolio</a></li>
+          <li><span class="k">Website</span><a href="index.html">Main portfolio</a></li>
         </ul>
       </div></div>
     </section>
@@ -204,8 +209,8 @@
       <div class="face"><div class="inner close-slide">
         <h2 class="big">I'm looking for graduate roles, internships and part-time work in business applications, IT support and security.</h2>
         <div class="actions">
-          <a class="btn primary" href="mailto:rejinkarki28@gmail.com">Email me</a>
-          <a class="btn ghost" href="index.html">See the full portfolio</a>
+          <a class="btn primary" href="https://mail.google.com/mail/?extsrc=mailto&amp;url=mailto%3Arejinkarki28%40gmail.com" target="_blank" rel="noopener noreferrer">Email me</a>
+          <a class="btn ghost" href="index.html">Back to main website</a>
         </div>
         <p class="aside">Outside work: executive member of NRNA Ireland (2025 to 2027) and Dublin Business School basketball team.</p>
       </div></div>
@@ -214,16 +219,61 @@
 
   <nav class="controls" aria-label="Slide controls">
     <button class="nav-btn" id="prev" type="button" aria-label="Previous slide">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
     </button>
     <ol class="dots" id="dots"></ol>
     <button class="nav-btn" id="next" type="button" aria-label="Next slide">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </nav>
-  <p class="hint"><span id="counter">1 of 9</span> · Use the arrow keys, swipe, or the buttons</p>
+  <p class="hint"><span id="counter">1 of 9</span> — Use arrow keys, swipe, or the buttons</p>
   <p class="sr-only" id="live" aria-live="polite"></p>
 </main>
+
+<!-- Unified Contact Footer (accessible directly from the CV page too) -->
+<footer class="site-footer" id="contact" aria-label="Contact and footer">
+  <div class="footer-wrap">
+    <div class="footer-contact-grid">
+      <div class="footer-pitch">
+        <h2>Open to research conversations and PhD supervision inquiries.</h2>
+        <p class="footer-lede">I build AI and automation tools, and I want to study how people check them. I am preparing a PhD application for September 2027 in AI governance and human oversight.</p>
+        <div class="footer-actions">
+          <a class="btn primary" href="https://mail.google.com/mail/?extsrc=mailto&amp;url=mailto%3Arejinkarki28%40gmail.com" target="_blank" rel="noopener noreferrer">Email me</a>
+          <a class="btn ghost" href="https://github.com/Rejinkarki77" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a class="btn ghost" href="tel:+353833431181">Call +353 83 343 1181</a>
+        </div>
+      </div>
+
+      <div class="footer-ledger-wrap">
+        <dl class="footer-direct">
+          <div>
+            <dt>Email</dt>
+            <dd><a href="https://mail.google.com/mail/?extsrc=mailto&amp;url=mailto%3Arejinkarki28%40gmail.com" target="_blank" rel="noopener noreferrer">rejinkarki28@gmail.com</a></dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd><a href="tel:+353833431181">+353 83 343 1181</a></dd>
+          </div>
+          <div>
+            <dt>GitHub</dt>
+            <dd><a href="https://github.com/Rejinkarki77" target="_blank" rel="noopener noreferrer">github.com/Rejinkarki77 ↗</a></dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>Dublin, Ireland</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-brand-bar">
+        <a class="footer-wordmark" href="index.html">Rejin <em>Karki</em></a>
+        <span class="footer-copy">© 2026</span>
+      </div>
+    </div>
+  </div>
+</footer>
 
 <script src="assets/slides.js" defer></script>
 </body>

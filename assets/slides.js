@@ -15,15 +15,13 @@
   var root = document.documentElement;
   var toggle = document.getElementById('themeToggle');
   function isDark() {
-    var t = root.getAttribute('data-theme');
-    if (t) return t === 'dark';
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return root.getAttribute('data-theme') === 'dark';
   }
-  function syncToggle() { toggle.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function syncToggle() { toggle.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to blue theme'); }
   toggle.addEventListener('click', function () {
     var n = isDark() ? 'light' : 'dark';
     root.setAttribute('data-theme', n);
-    try { localStorage.setItem('theme', n); } catch (e) {}
+    try { localStorage.setItem('rk-theme', n); } catch (e) {}
     syncToggle();
   });
   syncToggle();

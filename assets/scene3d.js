@@ -1,4 +1,4 @@
-/* Subtle drifting crimson embers & volumetric portrait glow (zero deps, CSP-safe) */
+/* Subtle architectural drafting arcs in hero background (zero black, zero gradients, CSP-safe) */
 (function () {
   'use strict';
 
@@ -12,9 +12,7 @@
   var root = document.documentElement;
 
   function isDark() {
-    var t = root.getAttribute('data-theme');
-    if (t) return t === 'dark';
-    return true;
+    return root.getAttribute('data-theme') === 'dark';
   }
 
   var width = 0, height = 0, dpr = 1;
@@ -30,20 +28,6 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  var particles = [];
-  for (var i = 0; i < 48; i++) {
-    particles.push({
-      x: Math.random(),
-      y: Math.random(),
-      z: 0.3 + Math.random() * 0.85,
-      r: 0.9 + Math.random() * 2.2,
-      vx: (Math.random() - 0.5) * 0.00014,
-      vy: -0.00018 - Math.random() * 0.00038,
-      alpha: 0.2 + Math.random() * 0.52,
-      phase: Math.random() * Math.PI * 2
-    });
-  }
-
   var mx = 0, my = 0, tx = 0, ty = 0;
   hero.addEventListener('pointermove', function (e) {
     var r = hero.getBoundingClientRect();
@@ -52,58 +36,55 @@
   });
   hero.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
 
-  var rafId = null, isVisible = true, t = 0;
+  var rafId = null, isVisible = true;
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
     var dark = isDark();
-    mx += (tx - mx) * 0.05;
-    my += (ty - my) * 0.05;
+    mx += (tx - mx) * 0.04;
+    my += (ty - my) * 0.04;
 
-    var rgb = dark ? '230, 57, 70' : '200, 35, 51';
-    var gold = dark ? '233, 180, 76' : '184, 132, 30';
+    var crimson = dark ? 'rgba(91, 155, 240, 0.22)' : 'rgba(200, 35, 51, 0.14)';
+    var gold = dark ? 'rgba(232, 185, 89, 0.20)' : 'rgba(184, 132, 30, 0.18)';
 
-    /* Crisp drifting crimson + champagne-gold dust particles (no hazy blur) */
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      if (!reduced) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
-        if (p.x < -0.04) p.x = 1.04;
-        if (p.x > 1.04) p.x = -0.04;
-      }
-      var px = p.x * width + mx * 28 * p.z;
-      var py = p.y * height + my * 18 * p.z;
-      var twinkle = 0.7 + Math.sin(t * 2 + p.phase) * 0.3;
-      var a = p.alpha * twinkle * (dark ? 0.75 : 0.35);
-      var col = (i % 3 === 0) ? gold : rgb;
+    var cx = width * 0.5 + mx * 12;
+    var cy = height * 0.52 + my * 8;
+    var radius = Math.min(width, height) * 0.39;
 
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(' + col + ', ' + a.toFixed(3) + ')';
-      ctx.arc(px, py, p.r * p.z, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.strokeStyle = crimson;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, -Math.PI * 0.84, Math.PI * 0.18);
+    ctx.stroke();
+
+    ctx.strokeStyle = gold;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.16, Math.PI * 0.08, Math.PI * 0.88);
+    ctx.stroke();
 
     if (!reduced && isVisible) {
-      t += 0.015;
       rafId = requestAnimationFrame(draw);
     }
   }
 
   resize();
-  window.addEventListener('resize', function () { resize(); if (reduced) draw(); });
+  window.addEventListener('resize', function () { resize(); draw(); });
 
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       isVisible = !!(entries[0] && entries[0].isIntersecting);
-      if (isVisible && !reduced) { if (rafId) cancelAnimationFrame(rafId); draw(); }
-      else if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (isVisible && !reduced) {
+        if (rafId) cancelAnimationFrame(rafId);
+        draw();
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     }, { threshold: 0.01 });
     io.observe(hero);
   }
 
-  var mo = new MutationObserver(function () { if (reduced) draw(); });
+  var mo = new MutationObserver(function () { draw(); });
   mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   draw();
